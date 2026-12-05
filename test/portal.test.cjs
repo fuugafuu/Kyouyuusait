@@ -19,9 +19,9 @@ test('login, malformed attempts, authenticated download and logout',async()=>{
   assert.equal((await post('/login','password=wrong')).status,401);
   r=await post('/login','password=temporary-test-only');assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/');
   const cookie=r.headers.get('set-cookie').split(';')[0];assert.match(r.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Strict/);
-  assert.match(await (await get('/',{headers:{cookie}})).text(),/ニンジャブレインボットのダウンロードツール/);
+  const page=await (await get('/',{headers:{cookie}})).text(); assert.match(page,/公式リリースでバージョンを選ぶ/);assert.doesNotMatch(page,/href="\/download\/ninjabrain"/);
   assert.equal((await get('/download/ninjabrain',{headers:{cookie:cookie.slice(0,-3)+'xyz'}})).status,401);
-  r=await get('/download/ninjabrain',{headers:{cookie}});assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/zip');assert.deepEqual(Buffer.from(await r.arrayBuffer()),zip);
+  r=await get('/download/ninjabrain',{headers:{cookie}});assert.equal(r.status,410);assert.match(await r.text(),/配布停止中/);
   assert.equal((await get('/download/missing',{headers:{cookie}})).status,404);
   r=await post('/logout','',cookie);assert.match(r.headers.get('set-cookie'),/Max-Age=0/);
   delete process.env.PORTAL_PASSWORD;assert.equal((await get('/')).status,503);

@@ -3,8 +3,10 @@ const {createHmac,createHash,timingSafeEqual}=require('node:crypto');
 const FILES=[{
  id:'ninjabrain',label:'ニンジャブレインボットのダウンロードツール',
  details:'Windows用。Ninjabrain Botのバージョンを選んで、公式配布元からダウンロードできます。',
- env:'NINJABRAIN_TOOL_ZIP',name:'ninjabrain-bot-tool.zip'
+ env:'NINJABRAIN_TOOL_ZIP',name:'ninjabrain-bot-tool.zip',suspended:true
 }];
+const UPSTREAM='https://github.com/Ninjabrain1/Ninjabrain-Bot/releases';
+const OFFICIAL='<article><div class="tag">公式配布 ・ JAR</div><h2>ニンジャブレインボットのダウンロードツール</h2><p>自作のWindows用EXEは、ウイルス対策ソフトによる隔離の報告があったため配布を一時停止しています。作者の公式ページでバージョンを選び、Assetsから .jar をダウンロードしてください。動作には対応するJavaが必要です。警告が出たら無視せず、検知内容を確認してください。</p><a class="button" href="'+UPSTREAM+'">公式リリースでバージョンを選ぶ</a></article>';
 const STYLE=`
 :root{color-scheme:dark;--bg:#0b1017;--panel:#151e29;--text:#f3f7fc;--sub:#b9c8d9;--green:#99f4c9;--line:#334152}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;font:16px/1.65 system-ui,sans-serif;background:radial-gradient(ellipse at top left,#162d39,var(--bg) 52%);color:var(--text)}
@@ -60,6 +62,7 @@ module.exports=async function handler(req,res){
  if(route==='download'){
   if(!isAuthed)return send(res,401,login());
   const id=param('id')||url.pathname.split('/').pop(),file=FILES.find(x=>x.id===id);
+  if(file?.suspended)return send(res,410,html('<h1>EXEは配布停止中</h1>'+OFFICIAL));
   if(!file||!process.env[file.env])return send(res,404,html('<h1>ファイルがありません</h1>'));
   const zip=Buffer.from(process.env[file.env],'base64');
   if(zip.length<22||zip.readUInt32LE(0)!==0x04034b50)return send(res,503,html('<h1>ファイルの準備中です</h1>'));
@@ -69,6 +72,6 @@ module.exports=async function handler(req,res){
  }
  if(route!=='home')return send(res,404,html('<h1>ページがありません</h1>'));
  if(!isAuthed)return send(res,200,login());
- const cards=FILES.filter(file=>process.env[file.env]).map(file=>'<article><div class="tag">WINDOWS ・ ZIP</div><h2>'+file.label+'</h2><p>'+file.details+'</p><a class="button" href="/download/'+file.id+'">ZIPをダウンロード</a></article>').join('');
- return send(res,200,html('<h1>共有ファイル</h1><p>必要なファイルだけをダウンロードできます。</p>'+(cards||'<p>配布ファイルを準備中です。</p>')+'<form method="post" action="/logout"><button class="quiet" type="submit">ログアウト</button></form>'));
+ const cards=FILES.filter(file=>!file.suspended&&process.env[file.env]).map(file=>'<article><div class="tag">WINDOWS ・ ZIP</div><h2>'+file.label+'</h2><p>'+file.details+'</p><a class="button" href="/download/'+file.id+'">ZIPをダウンロード</a></article>').join('');
+ return send(res,200,html('<h1>共有ファイル</h1><p>必要なファイルだけをダウンロードできます。</p>'+(OFFICIAL+cards)+'<form method="post" action="/logout"><button class="quiet" type="submit">ログアウト</button></form>'));
 };
