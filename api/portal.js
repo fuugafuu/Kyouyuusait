@@ -46,7 +46,7 @@ module.exports=async function handler(req,res){
  res.setHeader('X-Content-Type-Options','nosniff');
  res.setHeader('Referrer-Policy','no-referrer');
  res.setHeader('X-Robots-Tag','noindex, nofollow');
- res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+ res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://github.com https://release-assets.githubusercontent.com https://objects.githubusercontent.com; frame-ancestors 'none'; base-uri 'none'");
  const pwd=process.env.PORTAL_PASSWORD,key=process.env.PORTAL_SIGNING_KEY;
  if(!pwd||!key||key.length<32)return send(res,503,html('<h1>準備中</h1><p>共有サイトの設定がまだ完了していません。</p>'));
  const url=new URL(req.url,'https://example.invalid');
